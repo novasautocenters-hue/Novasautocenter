@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Book Service | Nova Auto Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #111827;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      background: #1f2933;
+      color: white;
+    }
+
+    button {
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>Book a Service</h2>
+
+    <form id="bookingForm">
+      <input id="name" type="text" placeholder="Full Name" required />
+      <input id="email" type="email" placeholder="Email" required />
+      <input id="phone" type="text" placeholder="Phone Number" required />
+      <input id="carModel" type="text" placeholder="Car Model (e.g. Toyota Camry)" />
+
+      <input id="date" type="date" required />
+
+      <select id="service" required>
+        <option value="">Select Service</option>
+        <option value="Oil Change">Oil Change</option>
+        <option value="Brake Service">Brake Service</option>
+        <option value="Diagnostics">Diagnostics</option>
+        <option value="General Service">General Service</option>
+      </select>
+
+      <textarea id="message" placeholder="Message (optional)"></textarea>
+
+      <button type="submit">Confirm Booking</button>
+    </form>
+
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("bookingForm");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        carModel: document.getElementById("carModel").value.trim(),
+        service: document.getElementById("service").value,
+        date: document.getElementById("date").value,
+        message: document.getElementById("message").value.trim()
+      };
+
+      status.style.color = "#aaa";
+      status.innerText = "Submitting booking...";
+
+      try {
+        const res = await fetch("http://localhost:5000/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message);
+
+        status.style.color = "lightgreen";
+        status.innerText = "✅ Booking confirmed! Check your email.";
+        form.reset();
+
+      } catch (err) {
+        console.error(err);
+        status.style.color = "red";
+        status.innerText = err.message || "❌ Booking failed";
+      }
+    });
+  </script>
+
+</body>
+</html>
